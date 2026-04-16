@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unlock My Heart 💗</title>
+<style>
+body{
+  margin:0;
+  font-family: Georgia, serif;
+  background: radial-gradient(circle,#1e293b,#020617);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  text-align:center;
+  overflow:hidden;
+}
+
+.container{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  width:100%;
+}
+
+.box{
+  background: rgba(0,0,0,0.6);
+  padding:30px;
+  border-radius:20px;
+  width:90%;
+  max-width:600px;
+  max-height:80vh;
+  overflow-y:auto;
+  position:relative;
+  z-index:2;
+}
+
+button{
+  margin:10px;
+  padding:12px 22px;
+  border:none;
+  border-radius:25px;
+  background:gold;
+  cursor:pointer;
+  font-size:16px;
+  transition: transform 0.2s;
+}
+button:hover{ transform: scale(1.1); }
+
+.hidden{display:none}
+
+.hero-img{
+  width:250px;
+  border-radius:20px;
+  opacity:0;
+  transform:translateX(-30px) scale(1);
+  transition:opacity 1.5s ease, transform 1.5s ease;
+}
+.hero-img.show{
+  opacity:1;
+  transform:translateX(0) scale(1);
+  animation: slowZoom 12s ease-in-out infinite alternate;
+}
+
+@keyframes slowZoom{
+  from{ transform:translateX(0) scale(1); }
+  to{ transform:translateX(0) scale(1.08); }
+}
+
+.correctFlash{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:rgba(0,255,100,0.25);
+  top:0;left:0;
+  animation: flash 0.4s;
+  z-index:5;
+}
+
+@keyframes flash{
+  from{opacity:1}
+  to{opacity:0}
+}
+
+.wrongShake{
+  animation: shake 0.4s;
+}
+
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-6px)}
+  100%{transform:translateX(0)}
+}
+
+.petal{
+  position:absolute;
+  font-size:18px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall{
+  to{ transform:translateY(110vh) rotate(360deg); opacity:0; }
+}
+
+.glowName{
+  font-size:32px;
+  margin-top:20px;
+  text-shadow:0 0 10px pink,0 0 30px hotpink;
+}
+
+</style>
+</head>
+<body>
+
+<audio id="gameMusic" loop>
+  <source src="game.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="finalMusic" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+<img id="heroImage" class="hero-img" src="her.jpg">
+
+<div class="box" id="game">
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <p id="progress"></p>
+</div>
+
+<div id="final" class="box hidden">
+  <h2>💗 You unlocked my heart 💗</h2>
+  <p id="letter"></p>
+  <div id="nameGlow" class="glowName hidden">Anuradha Singh Rajput 💗</div>
+</div>
+</div>
+
+<script>
+const questions=[
+  {q:"in which roblox game we met?",a:["work at a pizza place","brookhaven","car dealership tycoon"],correct:0},
+  {q:"At which date did we first met?",a:["25 feb","26 feb","27 feb"],correct:1},
+  {q:"What name did I ask u to use when we played w my friend in minecraft?",a:["HeavenDude","Miyakoire","Didn't ask to change"],correct:0},
+  {q:"in which grade I gooned off to u the most 🤣?",a:["9th grade","10th grade","12th grade"],correct:2},
+  {q:"When do I want to marry you?",a:["right now","2033","never"],correct:0},
+  {q:"How many kids are we getting?",a:["22","11","2"],correct:0}
+];
+
+let index=0;
+let perfect=true;
+
+window.addEventListener('load',()=>{
+  const music=document.getElementById('gameMusic');
+  music.play().catch(()=>{
+    window.addEventListener('click',()=>{
+      music.play().catch(()=>{});
+    },{once:true});
+  });
+});
+
+function loadQuestion(){
+  const q=questions[index];
+  document.getElementById("question").innerText=q.q;
+  const ansDiv=document.getElementById("answers");
+  ansDiv.innerHTML="";
+
+  q.a.forEach((ans,i)=>{
+    const btn=document.createElement("button");
+    btn.innerText=ans;
+    btn.onclick=()=>checkAnswer(i,btn);
+    ansDiv.appendChild(btn);
+  });
+
+  document.getElementById("progress").innerText=`${index+1}/${questions.length}`;
+}
+
+function checkAnswer(i,btn){
+  if(i===questions[index].correct){
+    let flash=document.createElement('div');
+    flash.className='correctFlash';
+    document.body.appendChild(flash);
+    setTimeout(()=>flash.remove(),400);
+
+    btn.style.background='lime';
+
+    setTimeout(()=>{
+      index++;
+      if(index<questions.length){
+        loadQuestion();
+      }else{
+        unlock();
+      }
+    },400);
+
+  }else{
+    perfect=false;
+
+    document.getElementById('game').classList.add('wrongShake');
+    setTimeout(()=>{
+      document.getElementById('game').classList.remove('wrongShake');
+    },400);
+
+    btn.style.background='red';
+    setTimeout(()=>btn.style.background='gold',500);
+  }
+}
+
+function unlock(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('final').classList.remove('hidden');
+
+  document.getElementById('gameMusic').pause();
+  document.getElementById('finalMusic').play().catch(()=>{});
+
+  const text=`Raadha, no matter how many times I tell you this, it’s never enough…\n\nI love you so, so, sooooo muchhhhh 💗\n\nThank you for coming into my life, from the bottom of my heart…\nWithout you, I wouldn’t be the person I am today.\n\nYou have always been there for me, no matter what the situation was…\nThere was never a moment where you left me.\n\nBabeyy… I’m sorry for what I did during those 3 years…\nIt’s something that shouldn’t have happened… something that shouldn’t be forgiven…\n\nBut I promise you, my babeyy Raadhuu…\nI will love you so much that you will never regret staying with me.\n\nMy babey… you know I have regrets about those 4 months too…\nThat whole scene… it would’ve never happened if I was with you.\n\nBut apart from that… I’m proud of you.\nYou grew so much, and I’m really happy for you.\n\nMy cutesyy babesy…\nI promise you I will become the man you want to marry…\nThe man you deserve… someone far better than who I am today.\n\n7 years, babey…\n7 years from now… we’ll be holding hands…\nAnd you’ll finally become mine, legally and officially 💗\n\nMy cutie babey Anuradha…\n\nI LOVE YOU SO SO SOOO MUCHHH\nMUWAHHH MUWAHHH MUWAHHHH 💗💗💗`;
+
+  const letterEl=document.getElementById("letter");
+
+  let i=0;
+  function type(){
+    if(i<text.length){
+      letterEl.innerHTML+=text.charAt(i)==='\n'?'<br>':text.charAt(i);
+      i++;
+      setTimeout(type,20);
+    }else{
+      showName();
+      if(perfect) secretEnding();
+    }
+  }
+  type();
+
+  setInterval(()=>{
+    let p=document.createElement('div');
+    p.innerHTML='🌸';
+    p.className='petal';
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(Math.random()*3+3)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),6000);
+  },300);
+}
+
+function showName(){
+  document.getElementById('nameGlow').classList.remove('hidden');
+  setTimeout(()=>{
+    document.getElementById('heroImage').classList.add('show');
+  },800);
+}
+
+function secretEnding(){
+  setTimeout(()=>{
+    let s=document.createElement('div');
+    s.innerHTML="💗 You got everything right… of course you did… because you’re mine 💗";
+    s.style.marginTop='20px';
+    document.getElementById('final').appendChild(s);
+  },2000);
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
